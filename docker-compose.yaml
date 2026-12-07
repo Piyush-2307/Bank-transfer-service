@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: bank_transaction_service
+    environment:
+      POSTGRES_DB: bank_transaction_service
+      POSTGRES_USER: BankTransfer
+      POSTGRES_PASSWORD: BankTransfer
+    ports:
+      - "5432:5432"
+    volumes:
+      - bank_transaction_service_data:/var/lib/postgresql/data
+
+volumes:
+    bank_transaction_service_data:
