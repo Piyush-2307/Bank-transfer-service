@@ -1,8 +1,10 @@
 package com.banking.transaction.generator;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.jdbc.core.SqlReturnType;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @Component
@@ -14,8 +16,10 @@ public class TransferReferenceGenerator {
         this.entityManager = entityManager;
     }
 
-//    public String generator(){
-//
-//    }
+    public String generator(){
+        String date = LocalDate.now().toString().replace("-", "");
+        String random = UUID.randomUUID().toString().replace("-", "").toUpperCase();
+        return "TRF-" + date + "-" + random;
+    }
 
 }

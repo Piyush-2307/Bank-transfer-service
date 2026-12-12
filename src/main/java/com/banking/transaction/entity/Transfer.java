@@ -7,15 +7,15 @@ import jakarta.validation.constraints.DecimalMin;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import javax.print.attribute.standard.MediaSize;
 import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
 @Getter
 @NoArgsConstructor
-@Table(name = "transfers")
+@Table(name = "transfer")
 public class Transfer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "transfer_id", nullable = false)
@@ -24,11 +24,11 @@ public class Transfer {
     @Column(name = "transfer_reference", nullable = false, unique = true, length = 100)
     private String transferReference;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "source_account_id", nullable = false)
     private Account sourceAccount;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "destination_account_id", nullable = false)
     private Account destinationAccount;
 
@@ -41,10 +41,10 @@ public class Transfer {
     private TransferStatus transferStatus;
 
     @Column(name = "created_at", nullable = false)
-    private Instant created_At;
+    private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
-    private Instant updated_At;
+    private Instant updatedAt;
 
     public Transfer(String transferReference, Account sourceAccount, Account destinationAccount, BigDecimal amount) {
         this.transferReference = transferReference;
@@ -52,8 +52,8 @@ public class Transfer {
         this.destinationAccount = destinationAccount;
         this.amount = amount;
         this.transferStatus = TransferStatus.PENDING;
-        this.created_At = Instant.now();
-        this.updated_At = this.created_At;
+        this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
     }
 
     public void completed(){
@@ -61,7 +61,7 @@ public class Transfer {
             throw new InvalidTransferStatusException("Only pending transfers can be completed");
         }
         transferStatus = TransferStatus.COMPLETED;
-        updated_At = Instant.now();
+        updatedAt = Instant.now();
     }
 
     public void failed(){
@@ -69,6 +69,6 @@ public class Transfer {
             throw new InvalidTransferStatusException("Only pending transfers can be failed");
         }
         transferStatus = TransferStatus.FAILED;
-        updated_At = Instant.now();
+        updatedAt = Instant.now();
     }
 }

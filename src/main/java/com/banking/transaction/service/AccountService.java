@@ -1,13 +1,15 @@
 package com.banking.transaction.service;
 
-import com.banking.transaction.dto.AccountResponse;
-import com.banking.transaction.dto.CreateAccountRequest;
-import com.banking.transaction.dto.DepositRequest;
+import com.banking.transaction.dto.account.AccountResponse;
+import com.banking.transaction.dto.account.CreateAccountRequest;
+import com.banking.transaction.dto.account.DepositRequest;
 import com.banking.transaction.entity.Account;
+import com.banking.transaction.exception.account.AccountNotFoundException;
 import com.banking.transaction.generator.AccountNumberGenerator;
 import com.banking.transaction.mapper.AccountMapper;
 import com.banking.transaction.repository.AccountRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -23,6 +25,7 @@ public class AccountService {
         this.accountNumberGenerator = accountNumberGenerator;
     }
 
+    @Transactional
     public AccountResponse createAccount(CreateAccountRequest request){
         String accountNumber = String.valueOf(accountNumberGenerator.accNumGenerator());
         Account account = new Account(request.ownerName(), accountNumber, request.email());
@@ -31,40 +34,40 @@ public class AccountService {
 
     public AccountResponse getAccount(String accountNumber){
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
         return accountMapper.toResponse(account);
     }
 
+    @Transactional
     public AccountResponse closeAccount(String accountNumber){
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+        Account account = accountRepository.findByAccountNumberForUpdate(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
         account.closed();
         return accountMapper.toResponse(account);
     }
 
-    public AccountResponse frozenAccount(String accountNumber){
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+    @Transactional
+    public AccountResponse frozeAccount(String accountNumber){
+        Account account = accountRepository.findByAccountNumberForUpdate(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
         account.frozen();
         return accountMapper.toResponse(account);
     }
 
-    public AccountResponse ActiveAccount(String accountNumber){
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+    @Transactional
+    public AccountResponse activeAccount(String accountNumber){
+        Account account = accountRepository.findByAccountNumberForUpdate(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
         account.active();
         return accountMapper.toResponse(account);
     }
 
+    @Transactional
     public AccountResponse deposit(DepositRequest request, String accountNumber){
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+        Account account = accountRepository.findByAccountNumberForUpdate(accountNumber)
+                .orElseThrow(() -> new AccountNotFoundException("Account not found"));
         account.deposit(request.amount());
-        return accountMapper.toResponse(accountRepository.save(account));
+        return accountMapper.toResponse(account);
     }
 
 }
-//put this in flyway in the future to generate accNum
-//CREATE SEQUENCE account_number_seq
-//START WITH 100000000001
-//INCREMENT BY 1;

@@ -1,4 +1,4 @@
-package com.banking.transaction.dto;
+package com.banking.transaction.dto.account;
 
 import com.banking.transaction.enums.AccountStatus;
 

@@ -1,4 +1,4 @@
-package com.banking.transaction.dto;
+package com.banking.transaction.dto.account;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

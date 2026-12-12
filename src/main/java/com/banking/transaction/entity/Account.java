@@ -13,6 +13,7 @@ import java.time.Instant;
 @Entity
 @Getter
 @NoArgsConstructor
+@Table(name = "account")
 public class Account {
 
     @Id
@@ -23,7 +24,7 @@ public class Account {
     @Column(name = "owner_name", nullable = false, length = 150)
     private String ownerName;
 
-    @Column(name = "account_number", unique = true, nullable = false, length = 255)
+    @Column(name = "account_number", unique = true, nullable = false, length = 50)
     private String accountNumber;
 
     @Column(name = "email", unique = true, nullable = false, length = 255)
@@ -32,11 +33,11 @@ public class Account {
     @Column(name = "balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
-    @Column(name = "reserve_balance", nullable = false, precision = 19, scale = 2)
+    @Column(name = "reserved_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal reserveBalance;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "account_status", nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 20)
     private AccountStatus accountStatus;
 
     @Column(name = "created_at", nullable = false)
