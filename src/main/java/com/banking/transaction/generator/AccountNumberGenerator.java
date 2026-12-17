@@ -12,10 +12,10 @@ public class AccountNumberGenerator {
         this.entityManager = entityManager;
     }
 
-    public Long accNumGenerator(){
+    public String accNumGenerator(){
         return ((Number) entityManager
                 .createNativeQuery("SELECT nextVal('account_number_seq')")
                 .getSingleResult())
-                .longValue();
+                .toString();
     }
 }

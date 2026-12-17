@@ -1,5 +1,6 @@
 package com.banking.transaction.service;
 
+import com.banking.transaction.entity.AuditLogs;
 import com.banking.transaction.repository.AuditLogsRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,5 +13,6 @@ public class AuditLogService {
         this.auditLogsRepository = auditLogsRepository;
     }
 
+//    public AuditLogs record()
 
 }

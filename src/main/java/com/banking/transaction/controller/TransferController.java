@@ -5,6 +5,7 @@ import com.banking.transaction.dto.transfer.TransferResponse;
 import com.banking.transaction.orchestrator.TransferOrchestrator;
 import com.banking.transaction.service.TransferService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +23,8 @@ public class TransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransferResponse createTransfer(@Valid @RequestBody CreateTransferRequest request){
-        return transferOrchestrator.createAndExecuteTransfer(request);
+    public TransferResponse createTransfer(@RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey, @Valid @RequestBody CreateTransferRequest request){
+        return transferOrchestrator.createAndExecuteTransfer(idempotencyKey, request);
     }
 
     @GetMapping("/{reference}")

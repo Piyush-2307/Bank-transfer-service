@@ -27,7 +27,7 @@ public class AccountService {
 
     @Transactional
     public AccountResponse createAccount(CreateAccountRequest request){
-        String accountNumber = String.valueOf(accountNumberGenerator.accNumGenerator());
+        String accountNumber = accountNumberGenerator.accNumGenerator();
         Account account = new Account(request.ownerName(), accountNumber, request.email());
         return accountMapper.toResponse(accountRepository.save(account));
     }

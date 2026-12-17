@@ -3,6 +3,7 @@ package com.banking.transaction.service;
 import com.banking.transaction.dto.transfer.CreateTransferRequest;
 import com.banking.transaction.dto.transfer.TransferResponse;
 import com.banking.transaction.entity.Account;
+import com.banking.transaction.entity.IdempotencyRecord;
 import com.banking.transaction.entity.LedgerEntry;
 import com.banking.transaction.entity.Transfer;
 import com.banking.transaction.enums.AccountStatus;
@@ -14,9 +15,11 @@ import com.banking.transaction.exception.transfer.InvalidTransferStatusException
 import com.banking.transaction.exception.transfer.SameAccountException;
 import com.banking.transaction.exception.transfer.TransferExecutionException;
 import com.banking.transaction.exception.transfer.TransferNotFoundException;
+import com.banking.transaction.generator.RequestFingerprintGenerator;
 import com.banking.transaction.generator.TransferReferenceGenerator;
 import com.banking.transaction.mapper.TransferMapper;
 import com.banking.transaction.repository.AccountRepository;
+import com.banking.transaction.repository.IdempotencyRecordRepository;
 import com.banking.transaction.repository.LedgerEntryRepository;
 import com.banking.transaction.repository.TransferRepository;
 import org.springframework.stereotype.Service;
@@ -30,17 +33,24 @@ public class TransferService {
     private final TransferReferenceGenerator referenceGenerator;
     private final AccountRepository accountRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
+    private final IdempotencyRecordRepository recordRepository;
 
-    public TransferService(TransferRepository transferRepository, TransferMapper transferMapper, TransferReferenceGenerator referenceGenerator, AccountRepository accountRepository, LedgerEntryRepository ledgerEntryRepository){
+
+
+    public TransferService(TransferRepository transferRepository, TransferMapper transferMapper, TransferReferenceGenerator referenceGenerator, AccountRepository accountRepository, LedgerEntryRepository ledgerEntryRepository, IdempotencyRecordRepository recordRepository){
         this.transferRepository = transferRepository;
         this.transferMapper = transferMapper;
         this.referenceGenerator = referenceGenerator;
         this.accountRepository = accountRepository;
         this.ledgerEntryRepository = ledgerEntryRepository;
+        this.recordRepository = recordRepository;
     }
 
     @Transactional
-    public TransferResponse createTransfer(CreateTransferRequest request){
+    public TransferResponse createTransfer(String idempotencyKey ,CreateTransferRequest request){
+
+        IdempotencyRecord idempotencyRecord = recordRepository.findByIdempotencyKey(idempotencyKey)
+                .orElseThrow(() -> new IllegalStateException("Idempotency record not found"));
 
         if (request.sourceAccount().equals(request.destinationAccount())){
             throw new SameAccountException();
@@ -64,6 +74,8 @@ public class TransferService {
         String reference = referenceGenerator.generator();
 
         Transfer transfer = new Transfer(reference, sourceAccount, destinationAccount, request.amount());
+
+        idempotencyRecord.attachTransfer(transfer.getTransferReference());
 
         return transferMapper.toResponse(transferRepository.save(transfer));
     }
@@ -107,6 +119,12 @@ public class TransferService {
             throw new TransferExecutionException("Destination account must be active");
         }
 
+        try {
+            Thread.sleep(10000);
+        }catch (InterruptedException e){
+            Thread.currentThread().interrupt();
+        }
+
         sourceAccount.settleDebit(transfer.getAmount());
         destinationAccount.settleCredit(transfer.getAmount());
 
@@ -146,5 +164,4 @@ public class TransferService {
                 .orElseThrow(() -> new TransferNotFoundException(reference));
         return transferMapper.toResponse(transfer);
     }
-
 }
